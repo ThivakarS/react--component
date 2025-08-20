@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interactive Data Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button class="btn btn--outline" id="themeToggle">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Interactive Data Manager</h1>
+    <div class="header-subtitle">Manage, search, and analyze user data interactively</div>
+  </div>
+
+  <!-- Statistics Panel -->
+  <div class="container stats-panel">
+    <div class="stat-card">
+      <h3 id="totalUsers">0</h3>
+      <p>Total Users</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="avgAge">0</h3>
+      <p>Average Age</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="topCountry">N/A</h3>
+      <p>Top Country</p>
+    </div>
+  </div>
+
+  <!-- Control Panel -->
+  <div class="container control-panel">
+    <!-- Search Section -->
+    <div class="search-section">
+      <label class="form-label" for="searchInput">Search</label>
+      <div class="search-container">
+        <input class="form-control search-input" id="searchInput" placeholder="Type a name, email, role, or country" autocomplete="off" />
+        <span class="search-icon">🔍</span>
+        <div class="search-suggestions hidden" id="searchSuggestions"></div>
+      </div>
+    </div>
+    <!-- Password Section -->
+    <div class="password-section">
+      <label class="form-label" for="passwordInput">Password</label>
+      <div class="password-container">
+        <input class="form-control" type="password" id="passwordInput" placeholder="Enter password" autocomplete="new-password" />
+        <button class="password-toggle" id="togglePassword" type="button">👁️</button>
+      </div>
+      <div class="password-strength hidden" id="passwordStrength">
+        <div class="strength-bar">
+          <div class="strength-indicator strength-weak" id="strengthIndicator" style="width:25%"></div>
+        </div>
+        <div class="strength-text" id="strengthText">Weak (0/4)</div>
+      </div>
+    </div>
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn btn--primary" id="addUserBtn">➕ Add User</button>
+      <button class="btn btn--secondary" id="exportBtn">⬇️ Export CSV</button>
+      <button class="btn btn--outline" id="loadDataBtn">
+        <span id="loadIcon">🔄</span> Refresh Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Table Section -->
+  <div class="container table-section">
+    <div class="table-header">
+      <h2>User Data Table</h2>
+      <div class="table-controls">
+        <label>
+          Show
+          <select class="form-control" id="pageSize">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+          entries
+        </label>
+        <button class="btn btn--outline" id="selectAllBtn">Select All</button>
+        <button class="btn btn--secondary" id="deleteSelectedBtn" disabled>🗑️ Delete Selected (<span id="selectedCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllCheckbox" /></th>
+            <th class="sortable" data-sort="name">Name <span class="sort-indicator"></span></th>
+            <th class="sortable" data-sort="email">Email <span class="sort-indicator"></span></th>
+            <th class="sortable" data-sort="age">Age <span class="sort-indicator"></span></th>
+            <th class="sortable" data-sort="role">Role <span class="sort-indicator"></span></th>
+            <th class="sortable" data-sort="country">Country <span class="sort-indicator"></span></th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination-container">
+      <div class="pagination">
+        <button class="page-btn" id="prevPage">Prev</button>
+        <div class="page-numbers" id="pageNumbers"></div>
+        <button class="page-btn" id="nextPage">Next</button>
+      </div>
+      <div class="pagination-info" id="paginationInfo"></div>
+    </div>
+  </div>
+
+  <!-- User Modal -->
+  <div class="modal hidden" id="userModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add/Edit User</h3>
+        <button class="close-btn" id="closeModal" title="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="userForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="userName">Name</label>
+            <input class="form-control" id="userName" type="text" placeholder="Full Name" />
+            <div class="field-error" id="nameError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userEmail">Email</label>
+            <input class="form-control" id="userEmail" type="email" placeholder="Email Address" />
+            <div class="field-error" id="emailError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userAge">Age</label>
+            <input class="form-control" id="userAge" type="number" min="1" max="150" placeholder="Age" />
+            <div class="field-error" id="ageError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userRole">Role</label>
+            <select class="form-control" id="userRole">
+              <option value="">Select Role</option>
+              <option value="Mathematician">Mathematician</option>
+              <option value="Computer Scientist">Computer Scientist</option>
+              <option value="Computer Pioneer">Computer Pioneer</option>
+              <option value="Engineer">Engineer</option>
+              <option value="Network Engineer">Network Engineer</option>
+            </select>
+            <div class="field-error" id="roleError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="userCountry">Country</label>
+            <input class="form-control" id="userCountry" type="text" placeholder="Country" />
+            <div class="field-error" id="countryError"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--secondary" id="cancelModal" type="button">Cancel</button>
+        <button class="btn btn--primary" id="saveUser" type="button"><span id="saveText">Save User</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal hidden" id="deleteModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-content--small">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button class="close-btn" id="cancelDelete" title="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="deleteMessage"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--secondary" id="cancelDelete" type="button">Cancel</button>
+        <button class="btn btn--primary" id="confirmDelete" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <div>Loading, please wait...</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
